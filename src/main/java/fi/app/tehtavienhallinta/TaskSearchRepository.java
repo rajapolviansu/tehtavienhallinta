@@ -84,11 +84,6 @@ public class TaskSearchRepository {
         task.fetch("project", JoinType.LEFT);
         task.fetch("tags", JoinType.LEFT);
 
-        // Projekti ja tunnisteet haetaan mukaan, jotta käyttöliittymä voi näyttää ne transaktion jälkeen
-        // (open-in-view on pois päältä). Fetch on eri join kuin suodatusjoinit, joten se ei rajaa tunnisteita.
-        task.fetch("project", JoinType.LEFT);
-        task.fetch("tags", JoinType.LEFT);
-
         // Sama tehtävä ei saa tulla useaan kertaan, vaikka useampi tunniste täsmäisi
         query.select(task).distinct(true)
                 .where(and.toArray(new Predicate[0]))

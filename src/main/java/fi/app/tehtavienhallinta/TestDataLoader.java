@@ -19,8 +19,18 @@ public class TestDataLoader {
 
     private static final Logger log = LoggerFactory.getLogger(TestDataLoader.class);
 
+    private static String resolve(String username, String configured) {
+        if (configured != null && !configured.isBlank()) {
+            return configured;
+        }
+        String generated = UUID.randomUUID().toString();
+        log.warn("Käyttäjän {} generoitu salasana: {}", username, generated);
+        return generated;
+    }
+
     @Bean
-    CommandLineRunner loadTestData(@Value("${APP_DEV_PASSWORD:}") String devPassword,
+    CommandLineRunner loadTestData(@Value("${APP_ADMIN_PASSWORD:}") String adminPassword,
+                                   @Value("${APP_USER_PASSWORD:}") String userPassword,
                                    AppUserRepository users,
                                    PasswordEncoder passwordEncoder,
                                    ProjectRepository projects,
@@ -31,21 +41,17 @@ public class TestDataLoader {
                 return;
             }
 
-            // Salasanaa ei kirjoiteta koodiin: se tulee ympäristömuuttujasta APP_DEV_PASSWORD
-            // tai, jos sitä ei ole asetettu, generoidaan satunnaisesti ja tulostetaan lokiin.
-            String rawPassword = devPassword;
-            if (rawPassword == null || rawPassword.isBlank()) {
-                rawPassword = UUID.randomUUID().toString();
-                log.warn("Testikäyttäjien (ansu, matti) generoitu salasana: {}", rawPassword);
-            }
-            String hash = passwordEncoder.encode(rawPassword);
-            AppUser ansu = new AppUser("ansu", "ansu@example.com", hash, Role.ADMIN);
-            ansu.setProfile(profile("Ansu Kailaanmäki", "+358 40 123 4567", "Projektipäällikkö",
-                    "Vastaa sovelluksen ylläpidosta.", "https://example.com/ansu"));
-            users.save(ansu);
-            AppUser matti = new AppUser("matti", "matti@example.com", hash, Role.USER);
-            matti.setProfile(profile("Matti Meikäläinen", "+358 50 987 6543", "Kehittäjä", null, null));
-            users.save(matti);
+            // Tehtävänannon tunnukset Admin (ADMIN) ja User (USER). Salasanat tulevat
+            // ympäristömuuttujista APP_ADMIN_PASSWORD ja APP_USER_PASSWORD, tai ne arvotaan.
+            AppUser admin = new AppUser("Admin", "admin@example.com",
+                    passwordEncoder.encode(resolve("Admin", adminPassword)), Role.ADMIN);
+            admin.setProfile(profile("Admin Ylläpitäjä", "+358 40 123 4567", "Ylläpitäjä",
+                    "Vastaa sovelluksen ylläpidosta.", "https://example.com/admin"));
+            users.save(admin);
+            AppUser user = new AppUser("User", "user@example.com",
+                    passwordEncoder.encode(resolve("User", userPassword)), Role.USER);
+            user.setProfile(profile("User Käyttäjä", "+358 50 987 6543", "Kehittäjä", null, null));
+            users.save(user);
 
             Tag urgent = tag(tags, "kiireellinen", "#e53935", "Tila", 1);
             Tag bug = tag(tags, "bugi", "#fb8c00", "Tyyppi", 2);

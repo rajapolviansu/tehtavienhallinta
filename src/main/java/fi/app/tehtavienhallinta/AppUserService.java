@@ -19,10 +19,13 @@ public class AppUserService {
     public static final int MIN_PASSWORD_LENGTH = 8;
 
     private final AppUserRepository users;
+    private final UserProfileRepository profiles;
     private final PasswordEncoder passwordEncoder;
 
-    public AppUserService(AppUserRepository users, PasswordEncoder passwordEncoder) {
+    public AppUserService(AppUserRepository users, UserProfileRepository profiles,
+                          PasswordEncoder passwordEncoder) {
         this.users = users;
+        this.profiles = profiles;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -59,7 +62,7 @@ public class AppUserService {
         }
         AppUser user = new AppUser(username, email, passwordEncoder.encode(rawPassword), role);
         if (profile != null) {
-            user.setProfile(copyOf(profile, new UserProfile()));
+            user.setProfile(profiles.save(copyOf(profile, new UserProfile())));
         }
         return users.save(user);
     }
@@ -73,6 +76,12 @@ public class AppUserService {
     public AppUser get(Long id) {
         return users.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Käyttäjää ei löytynyt: " + id));
+    }
+
+    /** Hakee profiileja koko nimen osalla (kirjainkoolla ei väliä). */
+    @Transactional(readOnly = true)
+    public List<UserProfile> searchProfiles(String fullName) {
+        return profiles.findByFullNameContainingIgnoreCase(fullName == null ? "" : fullName.trim());
     }
 
     /** Päivittää tunnuksen ja sähköpostin; rooli säilyy ennallaan. */
@@ -100,7 +109,8 @@ public class AppUserService {
         user.setEmail(email);
         user.setRole(role);
         if (profile != null && profile != user.getProfile()) {
-            user.setProfile(copyOf(profile, user.getProfile() == null ? new UserProfile() : user.getProfile()));
+            user.setProfile(profiles.save(
+                    copyOf(profile, user.getProfile() == null ? new UserProfile() : user.getProfile())));
         }
         return users.save(user);
     }

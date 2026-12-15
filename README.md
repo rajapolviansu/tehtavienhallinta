@@ -32,24 +32,20 @@ Sovellus avautuu osoitteeseen <http://localhost:8080> ja ohjaa kirjautumissivull
 
 ## Kirjautuminen
 
-Kehityksessä luodaan käynnistyksessä kaksi käyttäjää: `ansu` ja `matti`. Heillä on sama salasana, eikä sitä ole kirjoitettu koodiin:
-
-- Jos asetat ympäristömuuttujan `APP_DEV_PASSWORD`, salasana on sen arvo.
-- Muuten salasana arvotaan joka käynnistyksessä ja tulostetaan lokiin (rivi "generoitu salasana").
-
-PowerShellissä oman salasanan voi asettaa ennen käynnistystä:
+Kehityksessä luodaan käynnistyksessä tunnukset `Admin` (ylläpitäjä) ja `User` (tavallinen käyttäjä). Salasanoja ei ole kirjoitettu koodiin. Ne annetaan ympäristömuuttujilla `APP_ADMIN_PASSWORD` ja `APP_USER_PASSWORD`; jos muuttujaa ei ole, salasana arvotaan ja tulostetaan lokiin:
 
 ```powershell
-$env:APP_DEV_PASSWORD = "oma-salasana"
+$env:APP_ADMIN_PASSWORD = "admin123"
+$env:APP_USER_PASSWORD = "user123"
 ```
 
 Salasanat tallennetaan tietokantaan vain tiivisteenä (BCrypt), ja niiden vähimmäispituus on 8 merkkiä.
 
-Rooleja on kaksi: **USER** käyttää tehtäviä, projekteja ja tunnisteita, ja **ADMIN** hallinnoi lisäksi käyttäjiä (Käyttäjät-välilehti). `ansu` on ylläpitäjä ja `matti` tavallinen käyttäjä. Viimeistä ylläpitäjää ei voi poistaa eikä alentaa.
+Rooleja on kaksi: **USER** käyttää tehtäviä, projekteja ja tunnisteita, ja **ADMIN** hallinnoi lisäksi käyttäjiä (Käyttäjät-välilehti). `Admin` on ylläpitäjä ja `User` tavallinen käyttäjä. Viimeistä ylläpitäjää ei voi poistaa eikä alentaa.
 
 ## Tietokanta
 
-H2-konsoli on käytössä kehityksessä osoitteessa <http://localhost:8080/h2-console>. Konsoli vaatii kirjautumisen ylläpitäjänä (`ansu`). Kirjaudu ensin sovellukseen ja avaa sitten konsoli.
+H2-konsoli on käytössä kehityksessä osoitteessa <http://localhost:8080/h2-console>. Konsoli vaatii kirjautumisen ylläpitäjänä (`Admin`). Kirjaudu ensin sovellukseen ja avaa sitten konsoli.
 
 | Asetus | Arvo |
 | --- | --- |
