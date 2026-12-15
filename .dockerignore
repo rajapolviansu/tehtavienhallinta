@@ -1,0 +1,9 @@
+.git
+.vscode
+.idea
+target
+node_modules
+src/main/frontend/generated
+src/main/bundles
+.vaadin
+*.md

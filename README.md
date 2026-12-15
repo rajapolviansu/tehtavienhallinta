@@ -43,6 +43,18 @@ Salasanat tallennetaan tietokantaan vain tiivisteenä (BCrypt), ja niiden vähim
 
 Rooleja on kaksi: **USER** käyttää tehtäviä, projekteja ja tunnisteita, ja **ADMIN** hallinnoi lisäksi käyttäjiä (Käyttäjät-välilehti). `Admin` on ylläpitäjä ja `User` tavallinen käyttäjä. Viimeistä ylläpitäjää ei voi poistaa eikä alentaa.
 
+## Docker
+
+Sovelluksen ja PostgreSQL-tietokannan saa käynnistettyä yhdellä komennolla:
+
+```bash
+docker compose up --build
+```
+
+Sovellus avautuu osoitteeseen <http://localhost:8080>. Salasanat voi antaa `.env`-tiedostolla (pohja: `.env.example`): `POSTGRES_PASSWORD`, `APP_ADMIN_PASSWORD` ja `APP_USER_PASSWORD`. Jos käyttäjien salasanoja ei aseteta, ne arvotaan ja tulostetaan sovelluksen lokiin (`docker compose logs app`). Tietokannan data säilyy `db-data`-volyymissa.
+
+Pelkän sovelluskuvan voi rakentaa komennolla `docker build -t tehtavienhallinta .`
+
 ## Tietokanta
 
 H2-konsoli on käytössä kehityksessä osoitteessa <http://localhost:8080/h2-console>. Konsoli vaatii kirjautumisen ylläpitäjänä (`Admin`). Kirjaudu ensin sovellukseen ja avaa sitten konsoli.
